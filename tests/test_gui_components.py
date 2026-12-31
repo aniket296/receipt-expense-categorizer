@@ -38,8 +38,8 @@ def _find_buttons(widget: tk.Widget) -> list[ttk.Button]:
     return found
 
 
-def test_light_theme_styles_toolbar_and_kpi_strip() -> None:
-    root = tk.Tk()
+def test_light_theme_styles_toolbar_and_kpi_strip(tk_root: tk.Tk) -> None:
+    root = tk.Toplevel(tk_root)
     root.withdraw()
     try:
         style = configure_light_theme(root)
@@ -106,8 +106,8 @@ def test_light_theme_styles_toolbar_and_kpi_strip() -> None:
         root.destroy()
 
 
-def test_expense_charts_all_edge_cases_and_resize() -> None:
-    root = tk.Tk()
+def test_expense_charts_all_edge_cases_and_resize(tk_root: tk.Tk) -> None:
+    root = tk.Toplevel(tk_root)
     root.withdraw()
     try:
         configure_light_theme(root)
@@ -155,8 +155,12 @@ def test_expense_charts_all_edge_cases_and_resize() -> None:
         root.destroy()
 
 
-def test_workspace_five_tabs_interactions(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    root = tk.Tk()
+def test_workspace_five_tabs_interactions(
+    tk_root: tk.Tk,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    root = tk.Toplevel(tk_root)
     root.withdraw()
     try:
         configure_light_theme(root)

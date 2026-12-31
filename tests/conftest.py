@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import tkinter as tk
 from pathlib import Path
 from typing import Iterator
 
@@ -9,6 +10,16 @@ import pytest
 
 from src.core.ledger_db import LedgerDatabase
 from src.core.ml_classifier import LocalExpenseClassifier
+
+
+@pytest.fixture(scope="session")
+def tk_root() -> Iterator[tk.Tk]:
+    """Single session-scoped hidden Tk root to avoid Windows Tcl 8.6 interpreter recreation races."""
+    root = tk.Tk()
+    root.withdraw()
+    yield root
+    if root.winfo_exists():
+        root.destroy()
 
 
 @pytest.fixture()

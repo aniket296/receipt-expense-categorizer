@@ -60,7 +60,7 @@ class LightTheme:
     ]
 
 
-def configure_light_theme(root: tk.Tk) -> ttk.Style:
+def configure_light_theme(root: tk.Tk | tk.Toplevel) -> ttk.Style:
     """Apply the Paper-Alabaster light theme cleanly across all ttk widgets."""
     root.configure(bg=LightTheme.BG_CANVAS)
 

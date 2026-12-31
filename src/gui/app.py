@@ -48,7 +48,7 @@ from src.utils.logger import GUI_LOG_QUEUE, get_logger
 class ExpenseCategorizerApp:
     """High-DPI Light-Theme Bookkeeping & Local ML Categorization Studio."""
 
-    def __init__(self, root: tk.Tk, db_path: Optional[Path] = None) -> None:
+    def __init__(self, root: tk.Tk | tk.Toplevel, db_path: Optional[Path] = None) -> None:
         self.root = root
         self.logger = get_logger()
         self.currency_symbol = get_currency_symbol()
@@ -64,19 +64,20 @@ class ExpenseCategorizerApp:
         self._apply_icon()
         configure_light_theme(self.root)
 
+        self._poll_after_id: Optional[str] = None
         self.status_var = tk.StringVar(value="Ready  •  100% Offline SQLite Ledger & Local ML")
 
         self._build_layout()
         self.refresh_all()
 
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
-        self.root.after(250, self._poll_log_queue)
+        self._poll_after_id = self.root.after(250, self._poll_log_queue)
 
     def _apply_icon(self) -> None:
         icon_path = get_resource_path("assets/app_icon.ico")
         if icon_path.exists():
             try:
-                self.root.iconbitmap(default=str(icon_path))
+                self.root.iconbitmap(str(icon_path))
             except tk.TclError:
                 pass
 
@@ -167,6 +168,7 @@ class ExpenseCategorizerApp:
         self.logger.info(message)
 
     def _poll_log_queue(self) -> None:
+        self._poll_after_id = None
         try:
             while True:
                 msg = GUI_LOG_QUEUE.get_nowait()
@@ -174,7 +176,7 @@ class ExpenseCategorizerApp:
         except queue.Empty:
             pass
         if self.root.winfo_exists():
-            self.root.after(300, self._poll_log_queue)
+            self._poll_after_id = self.root.after(300, self._poll_log_queue)
 
     # ==================================================================
     # Toolbar & Workflow Handlers
@@ -373,5 +375,12 @@ class ExpenseCategorizerApp:
         self.set_status(f"Exported complete bookkeeping JSON snapshot to {path}")
 
     def on_close(self) -> None:
+        if self._poll_after_id is not None:
+            try:
+                self.root.after_cancel(self._poll_after_id)
+            except tk.TclError:
+                pass
+            self._poll_after_id = None
         self.db.close()
-        self.root.destroy()
+        if self.root.winfo_exists():
+            self.root.destroy()
